@@ -1,23 +1,31 @@
-using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
 using ANDtr_App.Models;
+using Microsoft.AspNetCore.Mvc;
 
-namespace ANDtr_App.Controllers;
+namespace ANDtr.Controllers;
 
-public class HomeController : Controller {
+
+public class HomeController : Controller
+{
+    // GET /  or  /Home/Index  ->  renders Views/Home/Index.cshtml
     public IActionResult Index()
     {
+        // Logged-in users have no use for the Login / Sign Up page - take them to their own start page
+        if (User.IsInRole(Roles.Employee))
+        {
+            return RedirectToAction("Index", "Employee");
+        }
+        if (User.IsInRole(Roles.Customer))
+        {
+            return RedirectToAction("Index", "Customer");
+        }
         return View();
     }
 
-    public IActionResult Privacy()
-    {
-        return View();
-    }
-
+    // /Home/Error  ->  shown for crashes (outside Development) and for 404s etc. (set up in Program.cs)
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error()
+    public IActionResult Error(int? statusCode = null)
     {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        ViewData["StatusCode"] = statusCode;
+        return View();
     }
 }
