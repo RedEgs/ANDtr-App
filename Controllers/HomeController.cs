@@ -1,7 +1,7 @@
 using ANDtr_App.Models;
 using Microsoft.AspNetCore.Mvc;
 
-namespace ANDtr.Controllers;
+namespace ANDtr_App.Controllers;
 
 
 public class HomeController : Controller

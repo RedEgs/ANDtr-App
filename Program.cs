@@ -77,11 +77,13 @@ if (!app.Environment.IsDevelopment())
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+app.UseStatusCodePagesWithReExecute("/Home/Error", "?statusCode={0}");   // 404 etc. -> friendly error page
 
 app.UseHttpsRedirection();
 app.UseRouting();
 
-app.UseAuthorization();
+app.UseAuthentication();   // read the login cookie: who is this?
+app.UseAuthorization();    // check [Authorize]: are they allowed?
 
 app.MapStaticAssets();
 
