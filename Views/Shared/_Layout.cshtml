@@ -1,50 +1,99 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>@ViewData["Title"] - ANDtr_App</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
-    <link rel="stylesheet" href="~/ANDtr_App.styles.css" asp-append-version="true"/>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - ANDtr</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.8/dist/litera/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
 </head>
 <body>
+
 <header>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-        <div class="container-fluid">
-            <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">ANDtr_App</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
+    <nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom">
+        <div class="container">
+
+            @* The logo takes employees to search, customers to their shared reviews, everyone else home *@
+            <a class="navbar-brand" asp-action="Index"
+               asp-controller="@(User.IsInRole(ANDtr_App.Models.Roles.Employee) ? "Employee" : User.IsInRole(ANDtr_App.Models.Roles.Customer) ? "Customer" : "Home")">
+                <img src="~/images/logo.png" alt="ANDtr" class="brand-logo"/> ANDtr Portal
+            </a>
+
+            @* ☰ button, only visible on small screens *@
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                <ul class="navbar-nav flex-grow-1">
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                    </li>
-                </ul>
+
+            @* The links; they collapse into the ☰ menu on small screens *@
+            <div class="collapse navbar-collapse" id="mainNav">
+                @{
+                    // Highlight the link for the page we're on; the others stay grey
+                    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+                    var action = ViewContext.RouteData.Values["action"]?.ToString();
+                    bool Is(string? a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+                    // action == null means "any page in this controller"
+                    string Active(string c, string? a = null) => Is(controller, c) && (a == null || Is(action, a)) ? "active" : "";
+                }
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    @* Logged in: just the user's name, with a menu (like the employee wireframe) *@
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle nav-user" href="#" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle" aria-hidden="true"></i>
+                                @User.Identity.Name
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                @if (User.IsInRole(ANDtr_App.Models.Roles.Employee))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Employee" asp-action="Index">Search notices</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Review" asp-action="Index">My reviews</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                }
+                                @if (User.IsInRole(ANDtr_App.Models.Roles.Customer))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Customer" asp-action="Index">Shared with me</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                }
+                                <li>
+                                    <form method="post" asp-controller="Login" asp-action="Logout">
+                                        <button type="submit" class="dropdown-item">Log out</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                }
+                else
+                {
+                    <ul class="navbar-nav ms-auto nav-divided">
+                        <li class="nav-item">
+                            <a class="nav-link @Active("Home", "Index")" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @Active("Home", "About")" href="#">About</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @Active("Login")" asp-controller="Login" asp-action="Index">Login</a>
+                        </li>
+                    </ul>
+                }
             </div>
+
         </div>
     </nav>
 </header>
-<div class="container">
-    <main role="main" class="pb-3">
-        @RenderBody()
-    </main>
-</div>
 
-<footer class="border-top footer text-muted">
-    <div class="container">
-        &copy; 2026 - ANDtr_App - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-    </div>
-</footer>
-<script src="~/lib/jquery/dist/jquery.min.js"></script>
-<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-<script src="~/js/site.js" asp-append-version="true"></script>
+@* A page can set ViewData["FullWidth"] = true to span edge to edge (no side margins) *@
+<main class="@(ViewData["FullWidth"] is true ? "container-fluid p-0" : "container py-4")">
+    @RenderBody()
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

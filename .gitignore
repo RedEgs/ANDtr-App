@@ -3,3 +3,13 @@ obj/
 /packages/
 riderModule.iml
 /_ReSharper.Caches/
+
+# Local SQLite database - the app creates and fills it on startup (Program.cs)
+andtr.db
+andtr.db-shm
+andtr.db-wal
+
+# Rider/JetBrains settings - personal to each machine
+.idea/
+# macOS folder metadata
+.DS_Store
