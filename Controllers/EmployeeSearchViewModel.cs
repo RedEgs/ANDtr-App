@@ -1,6 +1,4 @@
-using ANDtr_App.Models;
-
-namespace ANDtr.Models;
+namespace ANDtr_App.Models;
 
 // Everything the employee search page needs to draw itself
 public class EmployeeSearchViewModel

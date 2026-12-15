@@ -1,12 +1,11 @@
 using ANDtr_App.Data;
 using ANDtr_App.Models;
-using ANDtr.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace ANDtr.Controllers;
+namespace ANDtr_App.Controllers;
 
 // Only logged-in employees can use anything in here.
 // Anyone else is sent to /Login (set up in Program.cs).
